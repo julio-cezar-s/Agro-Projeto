@@ -1,0 +1,9 @@
+# Dependências e arquivos locais do Wrangler
+node_modules/
+.wrangler/
+
+# Segredos locais: nunca enviar ao GitHub
+.dev.vars
+.dev.vars.*
+.env
+.env.*
