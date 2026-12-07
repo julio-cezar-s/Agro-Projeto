@@ -29,7 +29,9 @@ async function renderQuotes(el) {
   const fmtDate = s => String(s).split('-').reverse().join('/');
   el.innerHTML = `
   <div class="card" style="margin-bottom:14px"><h2>Cotações publicadas na home</h2>
-    <table><thead><tr><th>Item</th><th>Valor</th><th>Data</th><th>Fonte</th><th>Praça</th><th></th></tr></thead><tbody>${d.quotes.map(q => `<tr><td>${esc(q.label)}</td><td>${esc(Number(q.value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))} ${esc(q.unit)}</td><td>${esc(fmtDate(q.date))}</td><td>${esc(q.source)}</td><td>${esc(q.praca || '—')}</td><td><button type="button" data-del="${esc(q.item)}">Remover</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhuma cotação publicada. A seção não aparece na home enquanto estiver vazia.</td></tr>'}</tbody></table></div>
+    <table><thead><tr><th>Item</th><th>Valor</th><th>Data</th><th>Fonte</th><th>Praça</th><th></th></tr></thead><tbody>${d.quotes.map(q => `<tr><td>${esc(q.label)}</td><td>${esc(Number(q.value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))} ${esc(q.unit)}</td><td>${esc(fmtDate(q.date))}</td><td>${esc(q.source)}</td><td>${esc(q.praca || '—')}</td><td><button type="button" data-del="${esc(q.item)}">Remover</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhuma cotação publicada. A seção não aparece na home enquanto estiver vazia.</td></tr>'}</tbody></table>
+    <p style="margin-top:12px"><button type="button" id="qRefresh">Atualizar dólar agora (Banco Central)</button> <span id="qRefMsg" role="status"></span></p>
+    <p class="muted">O dólar também é atualizado sozinho nos dias úteis. Um valor que você digitar com data igual ou mais recente não é sobrescrito.</p></div>
   <form class="card" id="qForm" autocomplete="off"><h2>Gravar cotação</h2>
     <p class="muted">Gravar um item que já existe substitui o valor anterior.</p>
     <p><label>Item<br><select id="qItem">${Object.keys(items).map(k => `<option value="${esc(k)}">${esc(items[k].label)}</option>`).join('')}</select></label></p>
@@ -42,6 +44,14 @@ async function renderQuotes(el) {
   $('#qDate').value = todayManaus();
   const syncUnit = () => { $('#qUnit').textContent = (items[$('#qItem').value]?.units || [''])[0]; };
   $('#qItem').addEventListener('change', syncUnit); syncUnit();
+  $('#qRefresh').addEventListener('click', async () => {
+    const m = $('#qRefMsg'); m.className = ''; m.textContent = 'Buscando…';
+    const r = await apiSend('/api/admin/quotes/refresh', 'POST');
+    const res = r.body && r.body.result;
+    if (r.ok && res && res.ok && !res.skipped) { await renderQuotes(el); $('#qRefMsg').textContent = 'Dólar atualizado.'; return; }
+    if (r.ok && res && res.skipped) { m.textContent = 'Mantido o valor que você digitou (data igual ou mais recente).'; return; }
+    m.className = 'err'; m.textContent = 'Não foi possível buscar agora. O último valor continua publicado.';
+  });
   el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
     if (!confirm('Remover esta cotação da home?')) return;
     const r = await apiSend('/api/admin/quotes?item=' + encodeURIComponent(b.dataset.del), 'DELETE');

@@ -38,7 +38,7 @@ Os dois sistemas continuam **separados por dentro**: cada um tem o seu próprio 
 ├── migrations/
 │   ├── 0001_init.sql     cria as tabelas do banco (pode ser reaplicada sem erro)
 │   └── 0002_quotes.sql   tabela das cotações do dia (pode ser reaplicada sem erro)
-├── src/                  Worker: index.js (rotas), auth.js, collect.js, stats.js, quotes.js, util.js
+├── src/                  Worker: index.js (rotas), auth.js, collect.js, stats.js, quotes.js, ptax.js, util.js
 ├── tests/                testes automáticos do Worker (isolados em sandbox temporária; veja "npm test")
 │                         run.mjs (runner), lib.mjs (sandbox), runner-core/proc/rootguard/stale/paths (apoio)
 ├── admin/                pasta vazia, sem uso (pode ser ignorada)
@@ -228,4 +228,5 @@ O Agro Projeto tem `manifest.webmanifest` e ícones. Com isso, os navegadores co
 | 4B | Documentação (somente arquivos `.md` alterados). |
 | 5 | Segurança do ambiente de testes: `npm test` isolado em sandbox temporária, versões fixadas, `package-lock.json`, Node ≥ 22.12; revisão e correções A–I (Ctrl+C, falha por sinal, árvore de processos, sandboxes abandonadas, argumentos fixos, logs na sandbox, Chromium headless, conferência da raiz). |
 | 6 (Docs) | Documentação da nova estratégia (plataforma pública, gratuita, sem cadastro e sem anúncios no lançamento; login só do administrador) e criação de `ROADMAP-ANUNCIOS.md`. Somente arquivos `.md`; nenhum arquivo de código, banco, Worker, configuração ou teste foi alterado. |
-| B (Cotações) | Cotações do dia por entrada manual: migration `0002_quotes.sql`, `GET /api/cotacoes` (público), `/api/admin/quotes` (só o administrador grava, edita e remove), cartão "Cotações do dia" na home (não aparece se não houver dados) e módulo "Cotações" no `/admin/`. Lista fixa: dólar, boi gordo, soja, milho e café. Cada valor mostra data e fonte. Sem automação ainda (Fases C e D, dependem da escolha e dos termos de uso das fontes). |
+| B (Cotações) | Cotações do dia por entrada manual: migration `0002_quotes.sql`, `GET /api/cotacoes` (público), `/api/admin/quotes` (só o administrador grava, edita e remove), cartão "Cotações do dia" na home (não aparece se não houver dados) e módulo "Cotações" no `/admin/`. Lista fixa: dólar, boi gordo, soja, milho e café. Cada valor mostra data e fonte. O dólar é automático na Fase C; boi, soja, milho e café seguem manuais até a Fase D (dependem da escolha e dos termos de uso das fontes). |
+| C (Dólar automático) | Dólar atualizado sozinho pela PTAX do Banco Central (dados abertos, API Olinda): `src/ptax.js`, Cron Trigger em `wrangler.toml` (dias úteis, 16:30 e 22:30 UTC) e botão "Atualizar dólar agora" no `/admin/` (`POST /api/admin/quotes/refresh`). Usa o boletim de fechamento mais recente; se a API falhar, o último valor continua publicado e a falha vai para o `audit_log`. Um valor digitado pelo administrador com data igual ou mais recente não é sobrescrito. Variável opcional `BCB_PTAX_URL` (só para testes). |

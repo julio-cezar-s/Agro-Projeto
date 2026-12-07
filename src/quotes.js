@@ -70,14 +70,18 @@ export async function handleQuotesAdmin(request, env) {
   const praca = clean(b.praca, 40) || null;
   const rounded = Math.round(value * 100) / 100;
 
-  await env.DB.prepare(
-    'INSERT INTO quotes (item,value,unit,praca,ref_date,source,updated) VALUES (?,?,?,?,?,?,?) ' +
-    'ON CONFLICT(item) DO UPDATE SET value=excluded.value, unit=excluded.unit, praca=excluded.praca, ref_date=excluded.ref_date, source=excluded.source, updated=excluded.updated'
-  ).bind(b.item, rounded, b.unit, praca, b.date, source, now).run();
+  await upsertQuote(env, { item: b.item, value: rounded, unit: b.unit, praca, date: b.date, source }, now);
   await audit(env, 'quote_set', b.item, now);
   return json({ ok: true });
 }
 
-async function audit(env, action, detail, ts) {
+export async function upsertQuote(env, q, now) {
+  await env.DB.prepare(
+    'INSERT INTO quotes (item,value,unit,praca,ref_date,source,updated) VALUES (?,?,?,?,?,?,?) ' +
+    'ON CONFLICT(item) DO UPDATE SET value=excluded.value, unit=excluded.unit, praca=excluded.praca, ref_date=excluded.ref_date, source=excluded.source, updated=excluded.updated'
+  ).bind(q.item, q.value, q.unit, q.praca ?? null, q.date, q.source, now).run();
+}
+
+export async function audit(env, action, detail, ts) {
   try { await env.DB.prepare('INSERT INTO audit_log (ts,action,detail) VALUES (?,?,?)').bind(ts, action, detail).run(); } catch {}
 }

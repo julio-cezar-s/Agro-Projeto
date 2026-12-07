@@ -18,3 +18,7 @@ migrations_dir = "migrations"
 [vars]
 TELEMETRY = "on"
 RETENTION_DAYS = "90"
+
+# Atualização automática do dólar (PTAX): dias úteis, 16:30 e 22:30 UTC (13:30 e 19:30 de Brasília).
+[triggers]
+crons = ["30 16,22 * * 1-5"]

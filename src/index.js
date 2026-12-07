@@ -2,6 +2,7 @@ import { handleCollect } from './collect.js';
 import { handleLogin, handleCallback, handleLogout, handleMe } from './auth.js';
 import { handleStats } from './stats.js';
 import { handleQuotesPublic, handleQuotesAdmin } from './quotes.js';
+import { handleQuotesRefresh, refreshDollar } from './ptax.js';
 import { json, securityHeaders } from './util.js';
 
 const ADMIN_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
@@ -19,6 +20,7 @@ export default {
         case '/api/admin/stats': return await handleStats(request, env);
         case '/api/cotacoes': return await handleQuotesPublic(request, env);
         case '/api/admin/quotes': return await handleQuotesAdmin(request, env);
+        case '/api/admin/quotes/refresh': return await handleQuotesRefresh(request, env);
       }
       if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not_found' }, 404);
     } catch (e) {
@@ -38,5 +40,9 @@ export default {
       return new Response(r.body, { status: r.status, headers: h });
     }
     return r;
+  },
+  // Agendamento (Cron Trigger do wrangler.toml): atualiza o dólar pelo Banco Central.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(refreshDollar(env));
   },
 };
