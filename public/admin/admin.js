@@ -12,7 +12,53 @@ async function api(path, opts = {}) {
 }
 const MODULES = [
   { id: 'visao', title: 'Visão geral', render: renderOverview },
+  { id: 'cotacoes', title: 'Cotações', render: renderQuotes },
 ];
+// Envio com corpo JSON: devolve { ok, status, body } sem lançar erro, para mostrar a mensagem do servidor.
+async function apiSend(path, method, data) {
+  const r = await fetch(path, { method, credentials: 'same-origin', headers: { 'x-requested-with': 'agropainel', 'content-type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+  if (r.status === 401) { const e = new Error('401'); e.auth = true; throw e; }
+  let body = null; try { body = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, body };
+}
+const Q_ERR = { item_invalido: 'Item inválido.', valor_invalido: 'Informe um valor maior que zero.', unidade_invalida: 'Unidade inválida para este item.', data_invalida: 'Data inválida (não pode ser posterior a amanhã).', fonte_obrigatoria: 'Informe a fonte da cotação.', csrf: 'Pedido recusado. Recarregue a página.' };
+const todayManaus = () => new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10);
+async function renderQuotes(el) {
+  const d = await api('/api/admin/quotes');
+  const items = d.items || {};
+  const fmtDate = s => String(s).split('-').reverse().join('/');
+  el.innerHTML = `
+  <div class="card" style="margin-bottom:14px"><h2>Cotações publicadas na home</h2>
+    <table><thead><tr><th>Item</th><th>Valor</th><th>Data</th><th>Fonte</th><th>Praça</th><th></th></tr></thead><tbody>${d.quotes.map(q => `<tr><td>${esc(q.label)}</td><td>${esc(Number(q.value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))} ${esc(q.unit)}</td><td>${esc(fmtDate(q.date))}</td><td>${esc(q.source)}</td><td>${esc(q.praca || '—')}</td><td><button type="button" data-del="${esc(q.item)}">Remover</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Nenhuma cotação publicada. A seção não aparece na home enquanto estiver vazia.</td></tr>'}</tbody></table></div>
+  <form class="card" id="qForm" autocomplete="off"><h2>Gravar cotação</h2>
+    <p class="muted">Gravar um item que já existe substitui o valor anterior.</p>
+    <p><label>Item<br><select id="qItem">${Object.keys(items).map(k => `<option value="${esc(k)}">${esc(items[k].label)}</option>`).join('')}</select></label></p>
+    <p><label>Valor<br><input id="qValue" inputmode="decimal" placeholder="ex.: 312,50" required></label> <span id="qUnit" class="muted"></span></p>
+    <p><label>Data da cotação<br><input id="qDate" type="date" required></label></p>
+    <p><label>Fonte<br><input id="qSource" maxlength="80" placeholder="ex.: CEPEA/ESALQ" required></label></p>
+    <p><label>Praça (opcional)<br><input id="qPraca" maxlength="40" placeholder="ex.: Rondônia"></label></p>
+    <p><button type="submit" class="btn pri">Gravar</button> <span id="qMsg" role="status"></span></p>
+  </form>`;
+  $('#qDate').value = todayManaus();
+  const syncUnit = () => { $('#qUnit').textContent = (items[$('#qItem').value]?.units || [''])[0]; };
+  $('#qItem').addEventListener('change', syncUnit); syncUnit();
+  el.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('Remover esta cotação da home?')) return;
+    const r = await apiSend('/api/admin/quotes?item=' + encodeURIComponent(b.dataset.del), 'DELETE');
+    if (r.ok) renderQuotes(el); else $('#qMsg').textContent = 'Não foi possível remover.';
+  }));
+  $('#qForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const msg = $('#qMsg'); msg.className = ''; msg.textContent = '';
+    const rawVal = String($('#qValue').value).trim();
+    // Com vírgula, o ponto é separador de milhar ("1.234,50"); sem vírgula, o ponto é decimal ("312.50").
+    const value = Number(rawVal.includes(',') ? rawVal.replace(/\./g, '').replace(',', '.') : rawVal);
+    const item = $('#qItem').value;
+    const r = await apiSend('/api/admin/quotes', 'POST', { item, value, unit: (items[item]?.units || [''])[0], date: $('#qDate').value, source: $('#qSource').value, praca: $('#qPraca').value });
+    if (r.ok) { await renderQuotes(el); const m = $('#qMsg'); m.textContent = 'Cotação gravada.'; return; }
+    msg.className = 'err'; msg.textContent = Q_ERR[r.body && r.body.error] || 'Não foi possível gravar.';
+  });
+}
 let days = 7;
 
 function bars(series, key) {
