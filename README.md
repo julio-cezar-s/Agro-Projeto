@@ -36,8 +36,9 @@ Os dois sistemas continuam **separados por dentro**: cada um tem o seu próprio 
 ├── package-lock.json     trava todas as dependências (instale com npm ci)
 ├── .gitignore            ignora .wrangler/, node_modules/ e .dev.vars
 ├── migrations/
-│   └── 0001_init.sql     cria as tabelas do banco (pode ser reaplicada sem erro)
-├── src/                  Worker: index.js (rotas), auth.js, collect.js, stats.js, util.js
+│   ├── 0001_init.sql     cria as tabelas do banco (pode ser reaplicada sem erro)
+│   └── 0002_quotes.sql   tabela das cotações do dia (pode ser reaplicada sem erro)
+├── src/                  Worker: index.js (rotas), auth.js, collect.js, stats.js, quotes.js, util.js
 ├── tests/                testes automáticos do Worker (isolados em sandbox temporária; veja "npm test")
 │                         run.mjs (runner), lib.mjs (sandbox), runner-core/proc/rootguard/stale/paths (apoio)
 ├── admin/                pasta vazia, sem uso (pode ser ignorada)
@@ -58,7 +59,8 @@ Os dois sistemas continuam **separados por dentro**: cada um tem o seu próprio 
 | `/GestaoRural.html` | Gestão Rural |
 | `/AgroPainel.html` | AgroPainel |
 | `/admin/` | Painel administrativo (exige login Google do administrador; é o único login do sistema, sem login para visitantes) |
-| `/api/*` | API do Worker (coleta de telemetria, login e estatísticas) |
+| `/api/cotacoes` | Cotações do dia (público, somente leitura; alimenta o cartão da home) |
+| `/api/*` | API do Worker (coleta de telemetria, login, estatísticas e cotações) |
 | `/manifest.webmanifest` | Manifest de instalação |
 | `/icons/*.png` | Ícones |
 
@@ -226,3 +228,4 @@ O Agro Projeto tem `manifest.webmanifest` e ícones. Com isso, os navegadores co
 | 4B | Documentação (somente arquivos `.md` alterados). |
 | 5 | Segurança do ambiente de testes: `npm test` isolado em sandbox temporária, versões fixadas, `package-lock.json`, Node ≥ 22.12; revisão e correções A–I (Ctrl+C, falha por sinal, árvore de processos, sandboxes abandonadas, argumentos fixos, logs na sandbox, Chromium headless, conferência da raiz). |
 | 6 (Docs) | Documentação da nova estratégia (plataforma pública, gratuita, sem cadastro e sem anúncios no lançamento; login só do administrador) e criação de `ROADMAP-ANUNCIOS.md`. Somente arquivos `.md`; nenhum arquivo de código, banco, Worker, configuração ou teste foi alterado. |
+| B (Cotações) | Cotações do dia por entrada manual: migration `0002_quotes.sql`, `GET /api/cotacoes` (público), `/api/admin/quotes` (só o administrador grava, edita e remove), cartão "Cotações do dia" na home (não aparece se não houver dados) e módulo "Cotações" no `/admin/`. Lista fixa: dólar, boi gordo, soja, milho e café. Cada valor mostra data e fonte. Sem automação ainda (Fases C e D, dependem da escolha e dos termos de uso das fontes). |

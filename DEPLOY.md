@@ -10,8 +10,8 @@
 Um único Worker chamado `agropainel` (nome em `wrangler.toml`; mantido para não quebrar o que já existe), com:
 
 - **Arquivos estáticos** da pasta `public/`: `/` (home), `/GestaoRural.html`, `/AgroPainel.html`, `/manifest.webmanifest`, `/icons/*.png`, `/admin/`.
-- **Código do Worker** em `src/` (só responde a `/api/*`): coleta anônima, login do administrador (Google) e estatísticas.
-- **Banco D1** `agropainel-db` (ligação `DB`), com a migration `migrations/0001_init.sql`.
+- **Código do Worker** em `src/` (só responde a `/api/*`): coleta anônima, login do administrador (Google), estatísticas e cotações do dia.
+- **Banco D1** `agropainel-db` (ligação `DB`), com as migrations `migrations/0001_init.sql` e `migrations/0002_quotes.sql` (cotações do dia).
 
 Configuração relevante de `wrangler.toml` (não altere sem motivo): `run_worker_first = ["/api/*"]`, `html_handling = "none"`, `not_found_handling = "none"`, `TELEMETRY = "on"`, `RETENTION_DAYS = "90"`.
 
@@ -41,7 +41,7 @@ Copie o `database_id` mostrado e cole em `wrangler.toml`, no lugar de `COLOQUE-A
 npx wrangler d1 migrations apply agropainel-db --remote
 ```
 
-- A migration só **cria** tabelas (`events`, `sessions`, `auth_rate`, `oauth_state`, `settings`, `audit_log`) e pode ser reaplicada sem erro. Migrations só andam para frente: não existe "desfazer".
+- As migrations só **criam** tabelas (`events`, `sessions`, `auth_rate`, `oauth_state`, `settings`, `audit_log`, `quotes`) e pode ser reaplicada sem erro. Migrations só andam para frente: não existe "desfazer".
 - Não rode `wrangler d1 delete`, `DROP TABLE` ou `DELETE FROM` no banco remoto: isso apaga as estatísticas e as sessões.
 - Em dúvida entre `--local` e `--remote`: `--local` mexe só no banco de teste do seu computador.
 

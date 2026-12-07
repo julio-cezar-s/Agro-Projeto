@@ -79,6 +79,20 @@ main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(saf
 .note{max-width:62ch;margin:26px 0 18px;padding-top:14px;border-top:1px solid var(--line);font-size:.92rem;color:var(--muted)}
 footer{padding:6px max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));text-align:left;max-width:1080px;width:100%;margin:0 auto;font-size:.85rem;color:var(--muted)}
 
+/* ---- cotações do dia ---- */
+.quotes{margin:22px 0 0;padding:18px 18px 14px;background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.quotes[hidden]{display:none}
+.quotes h2{margin:0 0 10px;font-size:1.2rem;font-weight:800;letter-spacing:-.02em}
+.cot-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr;gap:10px}
+.cot-list li{padding:12px 14px;background:var(--chip);border-radius:14px;display:flex;flex-direction:column;gap:2px}
+.cot-name{font-size:.9rem;color:var(--muted);font-weight:600}
+.cot-val{font-size:1.45rem;font-weight:800;letter-spacing:-.02em}
+.cot-val small{font-size:.85rem;font-weight:600;color:var(--muted);margin-left:4px}
+.cot-meta{font-size:.8125rem;color:var(--muted)}
+.cot-old{font-weight:700;color:var(--sun)}
+.cot-note{margin:12px 0 0;font-size:.8125rem;color:var(--muted)}
+@media (min-width:600px){.cot-list{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+
 @media (min-width:600px){
   .grid{grid-template-columns:1fr 1fr}
   .card.big,.card.wide:last-of-type{grid-column:1/-1}
@@ -156,6 +170,12 @@ footer{padding:6px max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-i
     </a>
   </div>
 
+  <section class="quotes" id="cotacoes" aria-labelledby="cotTitulo" hidden>
+    <h2 id="cotTitulo">Cotações do dia</h2>
+    <ul id="cotLista" class="cot-list"></ul>
+    <p class="cot-note">Valores informados manualmente, com a data e a fonte de cada um. Confira com o seu comprador antes de negociar.</p>
+  </section>
+
   <p class="note">Seus dados ficam neste navegador. Faça backup com frequência: no Gestão Rural em Dados, e no AgroPainel em Meus Cálculos, no ícone de engrenagem.</p>
 </main>
 <footer>Agro Projeto</footer>
@@ -173,6 +193,31 @@ footer{padding:6px max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-i
     root.setAttribute('data-theme',next);
     try{ localStorage.setItem(K,next); }catch(e){}
   });
+})();
+</script>
+<script>
+/* Cotações do dia: lê /api/cotacoes. Se não houver dados ou a leitura falhar, a seção simplesmente não aparece. */
+(function(){
+  var box=document.getElementById('cotacoes'), list=document.getElementById('cotLista');
+  if(!box||!list||!window.fetch||location.protocol==='file:') return;
+  function el(tag,cls,txt){var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e;}
+  function fmtDate(s){var p=String(s).split('-'); return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s;}
+  function ageDays(s){var d=new Date(s+'T12:00:00'); return isNaN(d)?0:Math.floor((Date.now()-d.getTime())/864e5);}
+  fetch('/api/cotacoes',{credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||!j.ok||!j.quotes||!j.quotes.length) return;
+    j.quotes.forEach(function(q){
+      var li=el('li');
+      li.appendChild(el('span','cot-name',q.label));
+      var v=el('span','cot-val',Number(q.value).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}));
+      v.appendChild(el('small',null,q.unit)); li.appendChild(v);
+      var meta=fmtDate(q.date)+' · '+q.source+(q.praca?' · '+q.praca:'');
+      li.appendChild(el('span','cot-meta',meta));
+      var age=ageDays(q.date);
+      if(age>3) li.appendChild(el('span','cot-meta cot-old','Desatualizada há '+age+' dias'));
+      list.appendChild(li);
+    });
+    box.hidden=false;
+  }).catch(function(){});
 })();
 </script>
 </body>
