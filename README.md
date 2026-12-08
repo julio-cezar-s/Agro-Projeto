@@ -45,6 +45,7 @@ Os dois sistemas continuam **separados por dentro**: cada um tem o seu próprio 
     ├── index.html            home
     ├── GestaoRural.html      Gestão Rural
     ├── AgroPainel.html       AgroPainel
+    ├── _headers              cabeçalhos de segurança das páginas (nosniff, sem enquadramento, política de referência, permissões)
     ├── manifest.webmanifest  manifest de instalação (PWA)
     ├── icons/                icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
     └── admin/                index.html, admin.css, admin.js (painel administrativo)
@@ -200,6 +201,7 @@ O Agro Projeto tem `manifest.webmanifest` e ícones. Com isso, os navegadores co
 
 - Coleta anônima de uso (quais ferramentas são abertas), enviada para `/api/collect`. O visitante é um identificador diário: um hash de IP + navegador + dia + `VISITOR_SALT` secreto (o IP é usado só para calcular o hash, não é gravado). São gravados apenas: tipo do evento, ferramenta (de uma lista fixa), país, tipo de aparelho (celular/tablet/computador) e um número opcional limitado (`val`). O servidor rejeita qualquer ferramenta fora da lista.
 - Eventos com mais de 90 dias são apagados automaticamente (`RETENTION_DAYS`).
+- Sem o segredo `VISITOR_SALT` configurado, a coleta usa um sal aleatório que só existe na memória do Worker (o identificador continua anônimo, mas muda quando o Worker reinicia). Configure o segredo em produção.
 - Pode ser desligada por `TELEMETRY = "off"` (veja `DEPLOY.md`) e o usuário pode desativá-la em *Dados e Backup*.
 - O painel `/admin/` só aceita login Google do e-mail definido em `ADMIN_EMAIL`. Sessão no cookie `__Host-ap_session` (8 h de inatividade, 7 dias no máximo), com limite de tentativas de login.
 - Não há cadastro, contas de usuário, login de visitante ou de produtor, pagamentos nem anúncios, e **não estão previstos para o lançamento**: a plataforma é pública, gratuita e sem cadastro. Os dados dos usuários ficam no próprio navegador.

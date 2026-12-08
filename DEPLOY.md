@@ -61,7 +61,7 @@ Este é o **único login** da plataforma: protege o painel `/admin/` e vale só 
 npx wrangler secret put ADMIN_EMAIL           # seu Gmail (único autorizado no painel)
 npx wrangler secret put GOOGLE_CLIENT_ID
 npx wrangler secret put GOOGLE_CLIENT_SECRET
-npx wrangler secret put VISITOR_SALT          # qualquer texto longo e aleatório
+npx wrangler secret put VISITOR_SALT          # qualquer texto longo e aleatório (sem ele, a coleta usa um sal temporário em memória)
 ```
 
 Se o segredo for criado antes do primeiro deploy, o wrangler pede para criar o Worker: aceite.

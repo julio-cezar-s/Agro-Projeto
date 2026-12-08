@@ -2,6 +2,9 @@ import { TOOLS, EVENT_TYPES, json, dayManaus, sha256Hex, deviceFromUA, sameOrigi
 
 const MAX_BODY = 4096, MAX_BATCH = 20;
 const bucket = new Map(); // limite por isolate (melhor esforço)
+// Sem o segredo VISITOR_SALT configurado, usa um sal aleatório que só existe na memória deste isolate:
+// nada previsível no código, então o identificador de visitante não pode ser revertido por força bruta.
+let fallbackSalt = null; // gerado na primeira requisição: o Workers não permite valores aleatórios no escopo global
 
 function limited(key, now) {
   const w = bucket.get(key);
@@ -22,7 +25,7 @@ export async function handleCollect(request, env, ctx) {
   const day = dayManaus(now);
   const ua = request.headers.get('user-agent') || '';
   const ip = request.headers.get('cf-connecting-ip') || '';
-  const visitor = (await sha256Hex(`${ip}|${ua}|${day}|${env.VISITOR_SALT || 'dev-salt'}`)).slice(0, 16);
+  const visitor = (await sha256Hex(`${ip}|${ua}|${day}|${env.VISITOR_SALT || (fallbackSalt ??= crypto.randomUUID())}`)).slice(0, 16);
   if (limited(visitor, now)) return json({ ok: false }, 429);
   const country = (request.cf && request.cf.country) || null;
   const device = deviceFromUA(ua);
