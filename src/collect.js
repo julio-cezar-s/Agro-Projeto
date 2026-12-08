@@ -6,6 +6,18 @@ const bucket = new Map(); // limite por isolate (melhor esforço)
 // nada previsível no código, então o identificador de visitante não pode ser revertido por força bruta.
 let fallbackSalt = null; // gerado na primeira requisição: o Workers não permite valores aleatórios no escopo global
 
+// Teto diário global de eventos (proteção contra encher o banco). Valor padrão: 20.000 por dia (fuso de Manaus).
+// Ajustável pela variável MAX_EVENTS_PER_DAY (mínimo 100). A contagem vem do banco e fica em cache por 60 s
+// em cada isolate; entre isolates o teto pode ser ultrapassado por pouco, o que é aceitável para este fim.
+const capCache = { day: '', n: 0, at: 0 };
+async function eventsToday(env, day, now) {
+  if (capCache.day !== day || now - capCache.at > 60) {
+    const r = await env.DB.prepare('SELECT COUNT(*) AS c FROM events WHERE day = ?').bind(day).first();
+    capCache.day = day; capCache.n = (r && r.c) || 0; capCache.at = now;
+  }
+  return capCache.n;
+}
+
 function limited(key, now) {
   const w = bucket.get(key);
   if (!w || now - w.s > 60) { bucket.set(key, { s: now, n: 1 }); if (bucket.size > 5000) bucket.clear(); return false; }
@@ -39,6 +51,11 @@ export async function handleCollect(request, env, ctx) {
     rows.push([now, day, ev.t, tool, visitor, country, device, val]);
   }
   if (rows.length) {
+    const cap = Math.max(100, parseInt(env.MAX_EVENTS_PER_DAY || '20000', 10) || 20000);
+    const room = cap - await eventsToday(env, day, now);
+    if (room <= 0) return json({ ok: false, error: 'limite_diario' }, 429, { 'retry-after': '3600' });
+    if (rows.length > room) rows.length = room;
+    capCache.n += rows.length;
     const stmt = env.DB.prepare('INSERT INTO events (ts,day,type,tool,visitor,country,device,val) VALUES (?,?,?,?,?,?,?,?)');
     await env.DB.batch(rows.map(r => stmt.bind(...r)));
   }

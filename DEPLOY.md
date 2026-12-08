@@ -109,7 +109,7 @@ Com a medição desligada a API responde `t:0`, o app continua funcionando e os 
 ## Limites do plano gratuito (conferidos na documentação em 10/11/2026 — podem mudar)
 
 - Workers: 100 mil requisições/dia e 10 ms de CPU por chamada. Arquivos estáticos (o app) não consomem essa cota. Cada visita gera ~1 chamada de coleta (os eventos vão em lote), o que dá folga para dezenas de milhares de visitas por dia.
-- D1: 5 milhões de linhas lidas/dia, 100 mil escritas/dia, 5 GB. Cada evento = 1 linha escrita (≈ 100 mil eventos/dia). A coleta limita 20 eventos por chamada, 300 por sessão e 30 chamadas/min por visitante. Eventos com mais de 90 dias são apagados automaticamente (`RETENTION_DAYS`, mínimo de 7).
+- D1: 5 milhões de linhas lidas/dia, 100 mil escritas/dia, 5 GB. Cada evento = 1 linha escrita (≈ 100 mil eventos/dia). A coleta limita 20 eventos por chamada, 300 por sessão e 30 chamadas/min por visitante. Há também um teto diário global de 20.000 eventos (`MAX_EVENTS_PER_DAY`, mínimo 100), que fica abaixo do limite de escritas do D1 e protege o banco contra abuso. Eventos com mais de 90 dias são apagados automaticamente (`RETENTION_DAYS`, mínimo de 7).
 - Ao estourar a cota do dia, a coleta e o painel param até a virada do dia; **o app continua funcionando** (é estático).
 
 ## Avisos honestos sobre as regras da Cloudflare

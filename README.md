@@ -201,6 +201,7 @@ O Agro Projeto tem `manifest.webmanifest` e ícones. Com isso, os navegadores co
 
 - Coleta anônima de uso (quais ferramentas são abertas), enviada para `/api/collect`. O visitante é um identificador diário: um hash de IP + navegador + dia + `VISITOR_SALT` secreto (o IP é usado só para calcular o hash, não é gravado). São gravados apenas: tipo do evento, ferramenta (de uma lista fixa), país, tipo de aparelho (celular/tablet/computador) e um número opcional limitado (`val`). O servidor rejeita qualquer ferramenta fora da lista.
 - Eventos com mais de 90 dias são apagados automaticamente (`RETENTION_DAYS`).
+- Teto diário global de 20.000 eventos (fuso de Manaus), ajustável por `MAX_EVENTS_PER_DAY` (mínimo 100). Passado o teto, a coleta responde 429 e o excedente é descartado até o dia seguinte. Entre instâncias do Worker o teto pode ser ultrapassado por pouco.
 - Sem o segredo `VISITOR_SALT` configurado, a coleta usa um sal aleatório que só existe na memória do Worker (o identificador continua anônimo, mas muda quando o Worker reinicia). Configure o segredo em produção.
 - Pode ser desligada por `TELEMETRY = "off"` (veja `DEPLOY.md`) e o usuário pode desativá-la em *Dados e Backup*.
 - O painel `/admin/` só aceita login Google do e-mail definido em `ADMIN_EMAIL`. Sessão no cookie `__Host-ap_session` (8 h de inatividade, 7 dias no máximo), com limite de tentativas de login.
