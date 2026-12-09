@@ -199,6 +199,8 @@ O Agro Projeto tem `manifest.webmanifest` e ícones. Com isso, os navegadores co
 
 ## Privacidade e medição (AgroPainel)
 
+O texto para o público está em `public/privacidade.html` (link no rodapé da home). Se mudar o que é coletado, atualize essa página junto com esta seção.
+
 - Coleta anônima de uso (quais ferramentas são abertas), enviada para `/api/collect`. O visitante é um identificador diário: um hash de IP + navegador + dia + `VISITOR_SALT` secreto (o IP é usado só para calcular o hash, não é gravado). São gravados apenas: tipo do evento, ferramenta (de uma lista fixa), país, tipo de aparelho (celular/tablet/computador) e um número opcional limitado (`val`). O servidor rejeita qualquer ferramenta fora da lista.
 - Eventos com mais de 90 dias são apagados automaticamente (`RETENTION_DAYS`).
 - Teto diário global de 20.000 eventos (fuso de Manaus), ajustável por `MAX_EVENTS_PER_DAY` (mínimo 100). Passado o teto, a coleta responde 429 e o excedente é descartado até o dia seguinte. Entre instâncias do Worker o teto pode ser ultrapassado por pouco.

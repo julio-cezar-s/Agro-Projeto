@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e3b24">
+<meta name="description" content="Privacidade no Agro Projeto: o que fica no seu navegador, o que a medição anônima de uso registra e como desativá-la.">
+<title>Privacidade · Agro Projeto</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e3b24'/%3E%3Ccircle cx='42' cy='30' r='9' fill='%23f0b429'/%3E%3Cpath d='M0 34h64v30H0z' fill='%231f6a3e'/%3E%3Cpath d='M32 34 8 64M32 34 24 64M32 34v30M32 34l8 30M32 34l24 30' stroke='%2358a574' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<script>
+/* Aplica o tema salvo antes de desenhar a página (mesma chave da home e do AgroPainel). */
+(function(){var t=null;try{t=localStorage.getItem('agropainel-theme-preference')}catch(e){}
+if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();
+</script>
+<style>
+:root,[data-theme="dark"]{
+  --bg:#0a1a11;--surface:#12281b;--line:#244230;--ink:#eaf3e6;--muted:#a3baa9;
+  --pasture:#62c07a;--chip:#1c3a29;--sun:#f0b429;--sky1:#08160e;--sky2:#1d3b29;
+  --hill:#15402a;--field:#0f3524;--row:#3f8a5a;--focus:#f0b429;color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#f1f6ec;--surface:#ffffff;--line:#cddac6;--ink:#10261a;--muted:#46604f;
+  --pasture:#2b7a43;--chip:#e5efdf;--sun:#f0a81c;--sky1:#e3f1e4;--sky2:#fde9b4;
+  --hill:#7fb48a;--field:#1f6a3e;--row:#58a574;--focus:#0e3b24;color-scheme:light;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme]){
+    --bg:#f1f6ec;--surface:#ffffff;--line:#cddac6;--ink:#10261a;--muted:#46604f;
+    --pasture:#2b7a43;--chip:#e5efdf;--sun:#f0a81c;--sky1:#e3f1e4;--sky2:#fde9b4;
+    --hill:#7fb48a;--field:#1f6a3e;--row:#58a574;--focus:#0e3b24;color-scheme:light;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
+.back:hover{text-decoration:underline}
+h1{margin:10px 0 6px;font-size:clamp(1.6rem,5vw,2.1rem);letter-spacing:-.02em;line-height:1.15}
+.lead{margin:0 0 22px;color:var(--muted);font-size:1.05rem}
+section{margin:0 0 14px;padding:18px 18px 16px;background:var(--surface);border:1px solid var(--line);border-radius:18px}
+h2{margin:0 0 8px;font-size:1.15rem;letter-spacing:-.01em}
+p{margin:0 0 10px}
+ul{margin:0 0 6px;padding-left:1.2rem}
+li{margin:0 0 6px}
+.muted{color:var(--muted);font-size:.92rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="./">← Agro Projeto</a>
+  <h1>Privacidade</h1>
+  <p class="lead">Em resumo: seus dados ficam no seu aparelho, não há cadastro nem anúncios, e a medição de uso é anônima e pode ser desligada.</p>
+
+  <section aria-labelledby="s1">
+    <h2 id="s1">Seus dados ficam no seu navegador</h2>
+    <p>Os animais, anotações, finanças, cálculos e demais registros que você cria no Gestão Rural e no AgroPainel são guardados no próprio navegador do seu aparelho. Eles não são enviados para nenhum servidor do site.</p>
+    <ul>
+      <li>Limpar os dados do navegador ou trocar de aparelho apaga ou separa esses registros. Por isso, faça backup com frequência (no Gestão Rural em Dados; no AgroPainel em Meus Cálculos, no ícone de engrenagem).</li>
+      <li>Você pode exportar e apagar seus dados quando quiser pelas próprias ferramentas.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="s2">
+    <h2 id="s2">Medição anônima de uso (só no AgroPainel)</h2>
+    <p>Quando o AgroPainel é aberto pelo site publicado, ele envia contagens simples de uso para entendermos quais ferramentas ajudam mais e se algo está lento ou com erro.</p>
+    <p><strong>O que é registrado:</strong></p>
+    <ul>
+      <li>o tipo do evento (página aberta, ferramenta aberta, cálculo feito, erro ou tempo de carregamento);</li>
+      <li>qual ferramenta, a partir de uma lista fixa;</li>
+      <li>o país, o tipo de aparelho (celular, tablet ou computador) e o dia;</li>
+      <li>um código de visitante que muda todos os dias, calculado a partir de dados técnicos da visita. O endereço de IP só serve para esse cálculo e não é gravado.</li>
+    </ul>
+    <p><strong>O que não é registrado:</strong> os valores que você digita nas calculadoras, o conteúdo dos seus registros, seu nome, e-mail ou localização exata. Não há cookies para visitantes.</p>
+    <p class="muted">Os registros são apagados automaticamente depois de 90 dias. A página inicial e o Gestão Rural não enviam medições.</p>
+  </section>
+
+  <section aria-labelledby="s3">
+    <h2 id="s3">Como desativar a medição</h2>
+    <ul>
+      <li>No AgroPainel, abra Meus Cálculos, toque no ícone de engrenagem e use o botão <em>Desativar medição anônima</em>. A escolha fica salva no seu navegador.</li>
+      <li>Se o seu navegador envia o sinal "Não Rastrear" (Do Not Track) ou o controle global de privacidade (Global Privacy Control), a medição já fica desligada automaticamente.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="s4">
+    <h2 id="s4">O que o site não tem</h2>
+    <ul>
+      <li>Cadastro, login ou conta para visitantes e produtores.</li>
+      <li>Anúncios, pagamentos ou rastreadores de terceiros. As páginas não carregam scripts, fontes ou imagens de outros sites.</li>
+      <li>Venda ou compartilhamento dos dados de uso.</li>
+    </ul>
+    <p class="muted">Existe um painel restrito de administração, com login por conta Google, usado apenas para ver as estatísticas agregadas acima. Visitantes não passam por ele.</p>
+  </section>
+
+  <section aria-labelledby="s5">
+    <h2 id="s5">Hospedagem e mudanças</h2>
+    <p>O site é entregue pela Cloudflare. Como em qualquer hospedagem, ela processa os pedidos técnicos necessários para enviar as páginas até você.</p>
+    <p class="muted">Esta página será atualizada se algo mudar na forma como o site trata dados. Última atualização: 08/12/2026.</p>
+  </section>
+</main>
+</body>
+</html>
